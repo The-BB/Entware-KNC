@@ -1,24 +1,29 @@
-commit a31dd90f6974a935b16aea8c7c31eeec1aac18c1 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Julius Bairaktaris <julius@bairaktaris.de>
-Date:   Sat Oct 17 12:17:06 2026 +0200
+commit c4d7a1e44954c5dafa31e2772abf757295861b54 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Markus Stockhausen <markus.stockhausen@gmx.de>
+Date:   Thu Oct 22 17:18:14 2026 +0200
 
-    qualcommax: ipq60xx: apply the 512 MB memory layout on 512 MB boards
+    realtek: dsa: convert L2 register accesses to regmap
     
-    ipq6018-cp-cpu.dtsi includes ipq6018-mp5496.dtsi, which includes
-    ipq6018.dtsi again and restores the 85 MB q6_region over the 55 MB one
-    from ipq6018-512m.dtsi. The 360 V6, AP120C-AX, FAP650, MR7500, RBR350
-    and RBS350 lose 30 MB of RAM this way. The MR7350 and WAX214 have
-    512 MB and set qcom,ath11k-fw-memory-mode = <1>, but do not include the
-    512 MB layout at all.
+    Use the existing per-device register map for all sw_r32(), sw_w32() and
+    sw_w32_mask() accesses in l2.c. Pass priv through the affected callbacks,
+    including the L2 hash-table writer used by RTL931x, and update their
+    prototypes and callers.
     
-    Drop the SoC include from ipq6018-512m.dtsi and include the layout after
-    ipq6018-cp-cpu.dtsi. The q6_region size is the only change in the
-    compiled device trees of these boards; the trees of the other IPQ60xx
-    boards do not change.
+    Preserve the old masked-write operation (old & ~clear) | set. Regmap masks
+    the supplied value, so its mask must include clear | set. Keep the original
+    mask where the value is guaranteed to be a subset; include the value for
+    flood modes, shifted forwarding modes and ageing values. Use
+    regmap_write_bits() to retain the unconditional write of the old macro.
     
-    Not run on these boards, which are not available here.
+    Replace the RTL931x 64-bit flooding-portmask helper calls with explicit
+    regmap writes in the original high-word-first register order. Read each
+    hash control register once for a consistent algorithm selection.
     
-    Assisted-by: Claude:claude-opus-5-5
-    Signed-off-by: Julius Bairaktaris <julius@bairaktaris.de>
-    Link: https://github.com/openwrt/openwrt/pull/25952
-    Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+    Use regmap polling for the flush completion bits, retaining the existing
+    zero-delay polling without a timeout. Return register-access errors from
+    the integer ageing and flush callbacks, and propagate the ageing setter's
+    result to DSA.
+    
+    Assisted-by: ChatGPT (OpenAI GPT-6 Astra)
+    Link: https://github.com/openwrt/openwrt/pull/26111
+    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
