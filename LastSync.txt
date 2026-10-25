@@ -1,29 +1,26 @@
-commit c4d7a1e44954c5dafa31e2772abf757295861b54 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Markus Stockhausen <markus.stockhausen@gmx.de>
-Date:   Thu Oct 22 17:18:14 2026 +0200
+commit b5bc4becb424b4d89f48e372675811821aa155bd (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Paul Maruhn <paulmaruhn@posteo.de>
+Date:   Sun Sep 20 19:52:51 2026 +0200
 
-    realtek: dsa: convert L2 register accesses to regmap
+    ath79: support for TP-Link Festa F52-Outdoor v1
     
-    Use the existing per-device register map for all sw_r32(), sw_w32() and
-    sw_w32_mask() accesses in l2.c. Pass priv through the affected callbacks,
-    including the L2 hash-table writer used by RTL931x, and update their
-    prototypes and callers.
+    The TP-Link Festa F52-Outdoor v1 consists of the same
+    hardware as the TP-Link EAP225-Outdoor v3. Only the
+    device identifiers differ.
     
-    Preserve the old masked-write operation (old & ~clear) | set. Regmap masks
-    the supplied value, so its mask must include clear | set. Keep the original
-    mask where the value is guaranteed to be a subset; include the value for
-    flood modes, shifted forwarding modes and ageing values. Use
-    regmap_write_bits() to retain the unconditional write of the old macro.
+    Device specifications:
+    * SoC: QCA9563 @ 775MHz
+    * Memory: 128MiB DDR2
+    * Flash: 16MiB SPI-NOR
+    * Wireless 2.4GHz (SoC): b/g/n 2x2
+    * Wireless 5GHz (QCA9886): a/n/ac 2x2 MU-MIMO
+    * Ethernet (RTL8211FS): 1× 1GbE, PoE
     
-    Replace the RTL931x 64-bit flooding-portmask helper calls with explicit
-    regmap writes in the original high-word-first register order. Read each
-    hash control register once for a consistent algorithm selection.
+    Flashing instructions:
+    Can be flashed via WebUI:
+    * Enable ssh via vendor WebUI
+    * ssh into target device
+    * run `cliclientd stopcs` on target device
+    * upload factory image via web interface
     
-    Use regmap polling for the flush completion bits, retaining the existing
-    zero-delay polling without a timeout. Return register-access errors from
-    the integer ageing and flush callbacks, and propagate the ageing setter's
-    result to DSA.
-    
-    Assisted-by: ChatGPT (OpenAI GPT-6 Astra)
-    Link: https://github.com/openwrt/openwrt/pull/26111
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Signed-off-by: Paul Maruhn <paulmaruhn@posteo.de>
