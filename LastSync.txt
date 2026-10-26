@@ -1,26 +1,16 @@
-commit 6c9452a35b923d98bb26c85b5734a6058c02185e (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Carlo Szelinsky <github@szelinsky.de>
-Date:   Sat Oct 24 20:13:41 2026 +0200
+commit 3c3a4150694ca9ea4b8a44c12273bd4780bbf7d0 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Jakub Skoczen <skoczko@gmail.com>
+Date:   Mon Oct 26 12:38:27 2026 +0100
 
-    realtek: otto_table: add the RTL9310 L3 table descriptors
+    kirkwood: fix ReadyNAS Duo v2 fan controller detection
     
-    The RTL9310 L3 tables all sit on the table access register that is
-    already OTTO_REG_9310_2, the one LAG and PORT_ISO_CTRL use, and none of
-    them is wider than its six word data window, so they need no new access
-    register - only these descriptors.
+    The hwmon index is not stable across boots. On the
+    ReadyNAS Duo v2, hwmon0 is the kirkwood_thermal sensor
+    while the g762 fan controller is registered as hwmon1.
     
-    Type, width and row count come from the Realtek GPL SDK's own metadata:
-    rtk_mango_table_list[] describes every table as plain data, 24 bytes
-    each, {access set, type, rows, words, field count, field array}. Reading
-    the same array for the RTL9300 (rtk_longan_table_list[]) reproduces the
-    type, width and row count of all six L3 tables already defined here,
-    host route included with its 6144 rows, which is what says the array is
-    being read right.
+    Find the fan controller by its hwmon name instead of
+    assuming a fixed index.
     
-    The row counts are address spaces rather than usable entries, as on the
-    RTL9300: the host and prefix route tables overlay the flow table, whose
-    FT_L3_HASH and FT_L3_TCAM views carry the same type and width.
-    
-    Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
-    Link: https://github.com/openwrt/openwrt/pull/26192
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Signed-off-by: Jakub Skoczen <skoczko@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26206
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
