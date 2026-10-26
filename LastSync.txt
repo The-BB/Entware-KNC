@@ -1,26 +1,26 @@
-commit b5bc4becb424b4d89f48e372675811821aa155bd (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Paul Maruhn <paulmaruhn@posteo.de>
-Date:   Sun Sep 20 19:52:51 2026 +0200
+commit 6c9452a35b923d98bb26c85b5734a6058c02185e (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Carlo Szelinsky <github@szelinsky.de>
+Date:   Sat Oct 24 20:13:41 2026 +0200
 
-    ath79: support for TP-Link Festa F52-Outdoor v1
+    realtek: otto_table: add the RTL9310 L3 table descriptors
     
-    The TP-Link Festa F52-Outdoor v1 consists of the same
-    hardware as the TP-Link EAP225-Outdoor v3. Only the
-    device identifiers differ.
+    The RTL9310 L3 tables all sit on the table access register that is
+    already OTTO_REG_9310_2, the one LAG and PORT_ISO_CTRL use, and none of
+    them is wider than its six word data window, so they need no new access
+    register - only these descriptors.
     
-    Device specifications:
-    * SoC: QCA9563 @ 775MHz
-    * Memory: 128MiB DDR2
-    * Flash: 16MiB SPI-NOR
-    * Wireless 2.4GHz (SoC): b/g/n 2x2
-    * Wireless 5GHz (QCA9886): a/n/ac 2x2 MU-MIMO
-    * Ethernet (RTL8211FS): 1× 1GbE, PoE
+    Type, width and row count come from the Realtek GPL SDK's own metadata:
+    rtk_mango_table_list[] describes every table as plain data, 24 bytes
+    each, {access set, type, rows, words, field count, field array}. Reading
+    the same array for the RTL9300 (rtk_longan_table_list[]) reproduces the
+    type, width and row count of all six L3 tables already defined here,
+    host route included with its 6144 rows, which is what says the array is
+    being read right.
     
-    Flashing instructions:
-    Can be flashed via WebUI:
-    * Enable ssh via vendor WebUI
-    * ssh into target device
-    * run `cliclientd stopcs` on target device
-    * upload factory image via web interface
+    The row counts are address spaces rather than usable entries, as on the
+    RTL9300: the host and prefix route tables overlay the flow table, whose
+    FT_L3_HASH and FT_L3_TCAM views carry the same type and width.
     
-    Signed-off-by: Paul Maruhn <paulmaruhn@posteo.de>
+    Signed-off-by: Carlo Szelinsky <github@szelinsky.de>
+    Link: https://github.com/openwrt/openwrt/pull/26192
+    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
