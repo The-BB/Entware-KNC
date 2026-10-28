@@ -1,19 +1,14 @@
-commit 86f43bcb32558f0f33cac03ae9c5b7851ba79334 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: João Silva <jgc3silva@gmail.com>
-Date:   Mon Oct 26 19:35:33 2026 +0000
+commit 7cd9ef1f2223541943c1ebb9808a7a637b173864 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Robert Marko <robimarko@gmail.com>
+Date:   Tue Oct 27 12:06:58 2026 +0100
 
-    realtek: dsa: unregister the switch during remove and probe unwind
+    build: add optional DTB schema check target
     
-    The Realtek platform driver calls dsa_switch_shutdown() on removal and
-    when L3 setup fails after DSA registration. Shutdown only disconnects
-    ports for system shutdown; it does not undo dsa_register_switch(). The
-    link-state interrupt requested with request_irq() is also left installed.
+    Add target/linux/dtbs_check for manually checking selected OpenWrt
+    DTBs against the patched kernel binding schemas. It runs only when
+    explicitly requested; normal builds do not invoke it.
     
-    Track successful IRQ registration and release the interrupt before
-    unregistering the switch, while its port devices still exist. Cancel
-    counter polling on the L3 probe failure path as well as on removal, then
-    use dsa_unregister_switch() before releasing TC state and the workqueue.
+    DT_SCHEMA_FILES can limit validation to specific bindings.
     
-    Signed-off-by: João Silva <jgc3silva@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26228
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Link: https://github.com/openwrt/openwrt/pull/26240
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
