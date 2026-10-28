@@ -1,16 +1,19 @@
-commit 3c3a4150694ca9ea4b8a44c12273bd4780bbf7d0 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Jakub Skoczen <skoczko@gmail.com>
-Date:   Mon Oct 26 12:38:27 2026 +0100
+commit 86f43bcb32558f0f33cac03ae9c5b7851ba79334 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: João Silva <jgc3silva@gmail.com>
+Date:   Mon Oct 26 19:35:33 2026 +0000
 
-    kirkwood: fix ReadyNAS Duo v2 fan controller detection
+    realtek: dsa: unregister the switch during remove and probe unwind
     
-    The hwmon index is not stable across boots. On the
-    ReadyNAS Duo v2, hwmon0 is the kirkwood_thermal sensor
-    while the g762 fan controller is registered as hwmon1.
+    The Realtek platform driver calls dsa_switch_shutdown() on removal and
+    when L3 setup fails after DSA registration. Shutdown only disconnects
+    ports for system shutdown; it does not undo dsa_register_switch(). The
+    link-state interrupt requested with request_irq() is also left installed.
     
-    Find the fan controller by its hwmon name instead of
-    assuming a fixed index.
+    Track successful IRQ registration and release the interrupt before
+    unregistering the switch, while its port devices still exist. Cancel
+    counter polling on the L3 probe failure path as well as on removal, then
+    use dsa_unregister_switch() before releasing TC state and the workqueue.
     
-    Signed-off-by: Jakub Skoczen <skoczko@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26206
-    Signed-off-by: Robert Marko <robimarko@gmail.com>
+    Signed-off-by: João Silva <jgc3silva@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26228
+    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
