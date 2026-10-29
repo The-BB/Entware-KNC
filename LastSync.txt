@@ -1,14 +1,42 @@
-commit 7cd9ef1f2223541943c1ebb9808a7a637b173864 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Robert Marko <robimarko@gmail.com>
-Date:   Tue Oct 27 12:06:58 2026 +0100
+commit 795f369b181cd128962fa8f60a03eaf0ac8afac6 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Andrew LaMarche <andrewjlamarche@gmail.com>
+Date:   Wed Oct 28 19:13:01 2026 +0000
 
-    build: add optional DTB schema check target
+    octeon: keep PCIe BAR allocations below 4GB
     
-    Add target/linux/dtbs_check for manually checking selected OpenWrt
-    DTBs against the patched kernel binding schemas. It runs only when
-    explicitly requested; normal builds do not invoke it.
+    The root-complex memory windows registered by octeon_pcie_setup()
+    span 64 bits of bus address (mem_resource covers 4GB-256MB up to
+    mem_base + 2^36), so the PCI core places 64-bit BARs above 4GB. On
+    a CN7030 board with two QCA9984 wifi chips each BAR0 landed at bus
+    address 0x100000000 -- low half 0x00000000, high half 0x1.
     
-    DT_SCHEMA_FILES can limit validation to specific bindings.
+    That placement is fatal for endpoints whose inbound memory window is
+    32-bit internally even though their PCIe config space advertises a
+    64-bit BAR. The QCA9984 routes inbound memory requests through a
+    32-bit CORE_CTRL/BAR0-start register (see the "target writes BAR to
+    CORE_CTRL" comment in the ath10k driver), and after the chip's
+    SOC_GLOBAL_RESET -- which ath10k issues unconditionally during
+    probe -- its boot ROM re-establishes that window from the low half
+    of the BAR only. The chip then stops decoding the address the host
+    maps it at, while config space keeps working: setpci shows the full
+    BAR and command register intact, but every MMIO read is a failed
+    completion (devmem of the hardwired chip ID at BAR0+0xec returns
+    0xffffffff) and ath10k times out waiting for the firmware indicator
+    forever:
     
-    Link: https://github.com/openwrt/openwrt/pull/26240
+      ath10k_pci 0000:01:00.0: failed to receive initialized event from target: 00000000
+      ath10k_pci 0000:01:00.0: failed to wait for target after cold reset: -145
+    
+    The vendor SDK kernel avoids this by keeping the bootloader's 32-bit
+    BAR assignment (0xe0000000). Cap the controller memory windows at
+    the end of 32-bit bus address space so every device BAR is placed
+    where 32-bit-only endpoints can decode it. The window start already
+    sits at 4GB-256MB -- the x86 "big BAR" convention this code
+    emulates -- so each port keeps 256MB of device address space, ample
+    for the wifi and switch cards these SoCs ship with, and matching
+    what x86 BIOSes do by default. Device DMA (inbound) is unaffected:
+    it is translated by the BAR2 window, not by these resources.
+    
+    Signed-off-by: Andrew LaMarche <andrewjlamarche@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26272
     Signed-off-by: Robert Marko <robimarko@gmail.com>
