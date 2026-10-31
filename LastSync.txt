@@ -1,18 +1,15 @@
-commit 116414a355720649d400975e48a3adb9b063040e (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: João Silva <jgc3silva@gmail.com>
-Date:   Mon Oct 26 19:41:07 2026 +0000
+commit feb8ac5e7e421a73fda862997175b77eaaf0c7aa (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Daniel Golle <daniel@makrotopia.org>
+Date:   Fri Oct 30 00:37:49 2026 +0000
 
-    realtek: l3: rtl930x: handle egress interface programming errors
+    rockchip: enable the RV1126 RGA
     
-    The RTL930x egress-interface setter discards the table write status.
-    Allocation therefore caches the descriptor, programs its source MAC and
-    increments its reference count even if the descriptor write failed.
-    Later routes can reuse that interface as though it had been installed.
+    The RGA node of the RV1126 was added disabled, and no board enables
+    it, so the rockchip-rga module loads without a device to bind. The
+    engine has no pins or external interfaces, so like the RGA nodes of
+    the other Rockchip SoCs it carries no status property and is enabled
+    by the SoC dtsi. The driver binds through the rk3288-rga fallback
+    compatible of the node; the dts patches that follow the node are
+    re-contexted.
     
-    Return the table write status through set_egress_intf() and check it
-    before publishing the cached interface or programming the source MAC.
-    Release the register lock and return the original error on failure.
-    
-    Signed-off-by: João Silva <jgc3silva@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26230
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Signed-off-by: Daniel Golle <daniel@makrotopia.org>
