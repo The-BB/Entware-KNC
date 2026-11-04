@@ -1,10 +1,18 @@
-commit 46e6335fbd3b825008a39758a45fa97a39814e3b (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Daniel Golle <daniel@makrotopia.org>
-Date:   Tue Nov 3 00:20:27 2026 +0000
+commit 89489ba0a7332bc6b6b063bc39a18b5dad320710 (HEAD -> master, origin/master, origin/HEAD)
+Author: Markus Stockhausen <markus.stockhausen@gmx.de>
+Date:   Tue Nov 3 17:44:58 2026 +0100
 
-    realtek: rtl931x: re-add missing config symbol
+    realtek: dsa: use regmap for TC policing registers
     
-    The recent config refresh broke the realtek/rtl931x subtarget.
-    Re-add the missing config symbol to fix the build.
+    Convert the remaining RTL930x and RTL931x policer register accesses to
+    the existing switch regmap. Obtain the private switch data in callbacks
+    that previously accessed the global MMIO window directly.
     
-    Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+    Preserve burst limits, rate encoding, programming order and ingress
+    flow-control masks. Use forced masked writes to retain the sw_w32_mask()
+    behavior, and propagate register access errors from the converted TC
+    callbacks.
+    
+    Assisted-by: ChatGPT (OpenAI GPT-6 Astra)
+    Link: https://github.com/openwrt/openwrt/pull/26454
+    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
