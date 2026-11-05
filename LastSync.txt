@@ -1,18 +1,14 @@
-commit 89489ba0a7332bc6b6b063bc39a18b5dad320710 (HEAD -> master, origin/master, origin/HEAD)
-Author: Markus Stockhausen <markus.stockhausen@gmx.de>
-Date:   Tue Nov 3 17:44:58 2026 +0100
+commit b455c5b8514f2a6de0e3c68276771f953bddb046 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Michael Pratt <mcpratt@pm.me>
+Date:   Sun Aug 30 18:04:26 2026 -0400
 
-    realtek: dsa: use regmap for TC policing registers
+    uboot-tools: add helper script function to find working CRC range
     
-    Convert the remaining RTL930x and RTL931x policer register accesses to
-    the existing switch regmap. Obtain the private switch data in callbacks
-    that previously accessed the global MMIO window directly.
+    A loop that accepts the mtd partition to scan,
+    an offset and the desired variable to test using printenv,
+    which gets the size and attempts different sizes
+    for the CRC calculation to find a match with the stored value.
     
-    Preserve burst limits, rate encoding, programming order and ingress
-    flow-control masks. Use forced masked writes to retain the sw_w32_mask()
-    behavior, and propagate register access errors from the converted TC
-    callbacks.
-    
-    Assisted-by: ChatGPT (OpenAI GPT-6 Astra)
-    Link: https://github.com/openwrt/openwrt/pull/26454
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Signed-off-by: Michael Pratt <mcpratt@pm.me>
+    Link: https://github.com/openwrt/openwrt/pull/24866
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
