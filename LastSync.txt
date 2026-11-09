@@ -1,16 +1,24 @@
-commit 606ee33b8a049244759de735a48e98b00ec8ad5c (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Markus Stockhausen <markus.stockhausen@gmx.de>
-Date:   Fri Nov 6 20:02:50 2026 +0100
+commit dd72c4c198330e208c2357625693a03996cae741 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Andy Chiang <AndyChiang_git@outlook.com>
+Date:   Sun Nov 8 14:01:46 2026 +0700
 
-    realtek: fdb: use the per-family port-ignore value
+    ppp: update to 2.5.5
     
-    The generic FDB dump compares the destination port against the RTL930x
-    port-ignore value, 0x3f. RTL838x uses 0x1f, so its entries without an
-    assigned port are not recognized by this check.
+    ppp 2.5.5 fixes `+ua` using the wrong option name (`passwd` instead of
+    `password`) when storing the password. Switch `ppp.sh` from `file` to
+    `+ua` for the credentials: pppd reads the two lines verbatim, so the
+    shell quoting helper `ppp_opt_quote` is no longer needed. The file is
+    renamed from `.opts` to `.creds`, and `ppp-net-init` and the teardown
+    now remove that name.
     
-    Use priv->r->port_ignore and remove the unused RTL930X_PORT_IGNORE
-    definition.
+    Drop `--without-atm`, since upstream removed the `--with-atm` option
+    and always builds the bundled ATM parsers.
     
-    Assisted-by: ChatGPT (OpenAI GPT-6 Astra)
-    Link: https://github.com/openwrt/openwrt/pull/26527
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Refresh patches for the `configure.ac` changes, and strip the trailing
+    whitespace that refresh warned about.
+    
+    Changelog: https://github.com/ppp-project/ppp/releases/tag/v2.5.5
+    
+    Signed-off-by: Andy Chiang <AndyChiang_git@outlook.com>
+    Link: https://github.com/openwrt/openwrt/pull/26561
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
