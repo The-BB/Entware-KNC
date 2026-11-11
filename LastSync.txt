@@ -1,24 +1,9 @@
-commit dd72c4c198330e208c2357625693a03996cae741 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Andy Chiang <AndyChiang_git@outlook.com>
-Date:   Sun Nov 8 14:01:46 2026 +0700
+commit 89e69d9391d79e0bb72d567cf6360ad4967a6fc5 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Florian Maurer <f.maurer@outlook.de>
+Date:   Tue Sep 22 08:31:17 2026 +0200
 
-    ppp: update to 2.5.5
+    ath79: add supported device alias for D-Link DIR825-b1
     
-    ppp 2.5.5 fixes `+ua` using the wrong option name (`passwd` instead of
-    `password`) when storing the password. Switch `ppp.sh` from `file` to
-    `+ua` for the credentials: pppd reads the two lines verbatim, so the
-    shell quoting helper `ppp_opt_quote` is no longer needed. The file is
-    renamed from `.opts` to `.creds`, and `ppp-net-init` and the teardown
-    now remove that name.
+    this allows upgrades from before ar71xx to ath79 platform
     
-    Drop `--without-atm`, since upstream removed the `--with-atm` option
-    and always builds the bundled ATM parsers.
-    
-    Refresh patches for the `configure.ac` changes, and strip the trailing
-    whitespace that refresh warned about.
-    
-    Changelog: https://github.com/ppp-project/ppp/releases/tag/v2.5.5
-    
-    Signed-off-by: Andy Chiang <AndyChiang_git@outlook.com>
-    Link: https://github.com/openwrt/openwrt/pull/26561
-    Signed-off-by: Robert Marko <robimarko@gmail.com>
+    Signed-off-by: Florian Maurer <f.maurer@outlook.de>
