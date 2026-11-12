@@ -1,27 +1,18 @@
-commit 3b197b2007b13b4fae1f5dd6ca04f2390dfd78fd (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Martin Schiller <ms@dev.tdt.de>
-Date:   Wed Nov 11 09:26:28 2026 +0000
+commit ada52cc7ed401153a8d0b026d1edf918bfc04c45 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: David Bauer <mail@david-bauer.net>
+Date:   Wed Nov 11 22:48:17 2026 +0100
 
-    imx: disable unused 8250 serial driver
+    ipq806x: set device-specific mac for AP-325
     
-    CONFIG_SERIAL_8250 is inherited from the generic kernel config, but
-    none of the SoCs supported by the imx target (i.MX6, i.MX7 and i.MX8M)
-    has an 8250/16550 compatible UART, and none of the device trees built
-    for the cortexa7, cortexa9 and cortexa53 subtargets describes one.
+    The Device was previously using the same MAC addresses for every board
+    on the wireless interfaces.
     
-    Neither CONFIG_SERIAL_OF_PLATFORM nor any of the 8250 glue drivers
-    (PCI, Exar, DesignWare, ...) is enabled either, so the driver cannot
-    bind to any hardware. All it does is register two placeholder ports
-    (CONFIG_SERIAL_8250_RUNTIME_UARTS=2) without backing hardware, which
-    show up as /dev/ttyS0 and /dev/ttyS1 next to the real ttymxc* ports.
+    Assume the assignment logic is identical with the IPQ4019 based boards
+    of the series. I don't have the original firmware of the device, so i
+    can not validate this. It is however an improvement over the current
+    situation.
     
-    Disable it, like the mxs target already does. This also removes
-    CONFIG_SERIAL_8250_FSL from the target config, which was only enabled
-    because it defaults to y on ARM/ARM64 whenever the 8250 core is
-    enabled. All other 8250 options in the generic config depend on
-    CONFIG_SERIAL_8250 and drop out automatically.
+    Non-Unique MAC (2.4GHz): 00:0b:6b:33:88:49
+    Non-Unique MAC (5GHz):   00:0B:6B:95:55:84
     
-    Devices that need 8250 support, e.g. for PCIe serial cards, can still
-    use kmod-serial-8250.
-    
-    Signed-off-by: Martin Schiller <ms@dev.tdt.de>
+    Signed-off-by: David Bauer <mail@david-bauer.net>
