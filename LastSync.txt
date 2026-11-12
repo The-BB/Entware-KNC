@@ -1,18 +1,24 @@
-commit ada52cc7ed401153a8d0b026d1edf918bfc04c45 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: David Bauer <mail@david-bauer.net>
-Date:   Wed Nov 11 22:48:17 2026 +0100
+commit 30a23ae451602aa8cdaa8532c19855162c3e2de1 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Josef Schlehofer <pepe.schlehofer@gmail.com>
+Date:   Wed Nov 11 10:15:56 2026 +0100
 
-    ipq806x: set device-specific mac for AP-325
+    tools/cmake: pass zlib and liblzma paths to bootstrap
     
-    The Device was previously using the same MAC addresses for every board
-    on the wireless interfaces.
+    Instead of carrying 110-liblzma.patch and 140-zlib.patch, which make
+    FindLibLZMA and FindZLIB search with pkg-config, pass the staging
+    include and library paths to CMake's bootstrap script. This avoids
+    refreshing the patches on every CMake update.
     
-    Assume the assignment logic is identical with the IPQ4019 based boards
-    of the series. I don't have the original firmware of the device, so i
-    can not validate this. It is however an improvement over the current
-    situation.
+    LIBLZMA_INCLUDE_DIR, LIBLZMA_LIBRARY, ZLIB_INCLUDE_DIR and ZLIB_LIBRARY
+    are cache variables, so setting them skips the search, and CMake links
+    the static libraries from staging instead of the host ones.
     
-    Non-Unique MAC (2.4GHz): 00:0b:6b:33:88:49
-    Non-Unique MAC (5GHz):   00:0B:6B:95:55:84
+    This replaces the patches introduced in 3848cf458ef9 ("tools/cmake:
+    Build without some included libs").
     
-    Signed-off-by: David Bauer <mail@david-bauer.net>
+    Tested on Linux with the host zlib and liblzma development packages
+    installed: cmake, ctest and cpack link the staging libraries.
+    
+    Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26619
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
