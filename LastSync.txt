@@ -1,24 +1,20 @@
-commit 30a23ae451602aa8cdaa8532c19855162c3e2de1 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Josef Schlehofer <pepe.schlehofer@gmail.com>
-Date:   Wed Nov 11 10:15:56 2026 +0100
+commit 69cc7d9c04a8dd045cfcef9609df37aae53bea22 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Felix Fietkau <nbd@nbd.name>
+Date:   Sat Nov 14 18:25:32 2026 +0100
 
-    tools/cmake: pass zlib and liblzma paths to bootstrap
+    hostapd: follow the AP Removal Timer that the driver applies
     
-    Instead of carrying 110-liblzma.patch and 140-zlib.patch, which make
-    FindLibLZMA and FindZLIB search with pkg-config, pass the staging
-    include and library paths to CMake's bootstrap script. This avoids
-    refreshing the patches on every CMake update.
+    hostapd timed the stop of a removed link and its reply to the caller
+    from the count that it asked for, while the driver can remove the link
+    at a larger count.
     
-    LIBLZMA_INCLUDE_DIR, LIBLZMA_LIBRARY, ZLIB_INCLUDE_DIR and ZLIB_LIBRARY
-    are cache variables, so setting them skips the search, and CMake links
-    the static libraries from staging instead of the host ones.
+    Take the count and the removal TBTT from
+    NL80211_CMD_AP_REMOVAL_TIMER_STARTED. Without that report, the times of
+    an offloaded removal hold three beacon intervals after its start. The
+    ucode method link_remove adds `timed`, the new method
+    link_remove_times reads the times, and the hook bss_link_remove_timed
+    tells hostapd.uc when they hold. The ubus method mld_link_remove defers
+    its reply until then, so that its caller waits for the stop of the link
+    at the count of the driver.
     
-    This replaces the patches introduced in 3848cf458ef9 ("tools/cmake:
-    Build without some included libs").
-    
-    Tested on Linux with the host zlib and liblzma development packages
-    installed: cmake, ctest and cpack link the staging libraries.
-    
-    Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26619
-    Signed-off-by: Robert Marko <robimarko@gmail.com>
+    Signed-off-by: Felix Fietkau <nbd@nbd.name>
