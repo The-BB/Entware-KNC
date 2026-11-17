@@ -1,31 +1,23 @@
-commit 393efd7d74ce6c28e48f142fdb9028f09dc904c9 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Quinn O'Shea <qoshea@gmail.com>
-Date:   Mon Nov 16 11:51:50 2026 -0600
+commit 41a0aea338da58c6cdc6c4807e59cc52e2a78f50 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Zoltan HERPAI <wigyori@uid0.hu>
+Date:   Sun Nov 1 16:44:37 2026 +0000
 
-    realtek: pcs: rtl931x: route QXGMII channels at init
+    sunxi: add support for Avaota A1
     
-    The MAC ports of an RTL931x QXGMII group are not contiguous: channels 0
-    and 1 of SerDes n (2 to 7) serve MAC ports base and base+1, channels 2
-    and 3 serve base+4 and base+5, with base = 8 * (n - 2). Channels 2 and 3
-    reach their ports through SERDES_MUX_CTRL_0/1, where each such MAC port
-    has a selector for its SerDes and each such channel a selector for its
-    MAC port. SerDes 9 serves MAC ports 42, 43, 46 and 47 the same way, and
-    MAC port 50 has a selector for SerDes 8.
+    Specifications:
+    SoC:     Allwinner T527 @ 1.8GHz (Octa-core Cortex-A55)
+    Co-proc: HiFi4 DSP @ 600MHz, E906 RISC-V @ 200MHz
+    DRAM:    1/2/4 GB LPDDR4 DRAM
+    Power:   12V jack
+    Video:   HDMI (Type 2.0A), displayport, MIPI FPC
+    Storage: microSD / optional 16MByte SPI flash
+    Network: 2x Gbit ethernet (RTL8211F), AIC8800D wifi/BL (unsupported)
+    Display: 240x135 1.14" ST7789v3 IPS screen via SPI (on FPC connector)
+    Misc:    LED controller, I2C, SPI
+    Debug:   serial UART (pin 6-8-10 on GPIO40)
     
-    The driver never programs this mux and relies on the boot loader having
-    done so. Program it once at init, from the topology rtpcs_map_links()
-    has read from the device tree: a SerDes with one of these MAC ports on
-    its channels 0 to 3 gets its selectors set, and every other selector is
-    written to its default of 0, so a mux left set up by the boot loader
-    does not carry over.
+    Flashing instructions:
+      Standard sunxi SD card installation procedure - copy image to SD card,
+      insert into SD card slot on the device and boot.
     
-    On an RTL9313 with six RTL8224 PHYs in 10G-QXGMII whose boot loader
-    leaves the mux at 0, a copper port on channel 3 of SerDes 5 links up but
-    passes no frames in either direction without this change, and passes
-    traffic with it.
-    
-    Co-developed-by: Jonas Jelonek <jonas@jonasjelonek.de>
-    Assisted-by: Claude:claude-opus-5-5
-    Signed-off-by: Quinn O'Shea <qoshea@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26756
-    Signed-off-by: Jonas Jelonek <jonas@jonasjelonek.de>
+    Signed-off-by: Zoltan HERPAI <wigyori@uid0.hu>
