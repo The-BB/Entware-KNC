@@ -1,20 +1,31 @@
-commit 69cc7d9c04a8dd045cfcef9609df37aae53bea22 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Felix Fietkau <nbd@nbd.name>
-Date:   Sat Nov 14 18:25:32 2026 +0100
+commit 393efd7d74ce6c28e48f142fdb9028f09dc904c9 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Quinn O'Shea <qoshea@gmail.com>
+Date:   Mon Nov 16 11:51:50 2026 -0600
 
-    hostapd: follow the AP Removal Timer that the driver applies
+    realtek: pcs: rtl931x: route QXGMII channels at init
     
-    hostapd timed the stop of a removed link and its reply to the caller
-    from the count that it asked for, while the driver can remove the link
-    at a larger count.
+    The MAC ports of an RTL931x QXGMII group are not contiguous: channels 0
+    and 1 of SerDes n (2 to 7) serve MAC ports base and base+1, channels 2
+    and 3 serve base+4 and base+5, with base = 8 * (n - 2). Channels 2 and 3
+    reach their ports through SERDES_MUX_CTRL_0/1, where each such MAC port
+    has a selector for its SerDes and each such channel a selector for its
+    MAC port. SerDes 9 serves MAC ports 42, 43, 46 and 47 the same way, and
+    MAC port 50 has a selector for SerDes 8.
     
-    Take the count and the removal TBTT from
-    NL80211_CMD_AP_REMOVAL_TIMER_STARTED. Without that report, the times of
-    an offloaded removal hold three beacon intervals after its start. The
-    ucode method link_remove adds `timed`, the new method
-    link_remove_times reads the times, and the hook bss_link_remove_timed
-    tells hostapd.uc when they hold. The ubus method mld_link_remove defers
-    its reply until then, so that its caller waits for the stop of the link
-    at the count of the driver.
+    The driver never programs this mux and relies on the boot loader having
+    done so. Program it once at init, from the topology rtpcs_map_links()
+    has read from the device tree: a SerDes with one of these MAC ports on
+    its channels 0 to 3 gets its selectors set, and every other selector is
+    written to its default of 0, so a mux left set up by the boot loader
+    does not carry over.
     
-    Signed-off-by: Felix Fietkau <nbd@nbd.name>
+    On an RTL9313 with six RTL8224 PHYs in 10G-QXGMII whose boot loader
+    leaves the mux at 0, a copper port on channel 3 of SerDes 5 links up but
+    passes no frames in either direction without this change, and passes
+    traffic with it.
+    
+    Co-developed-by: Jonas Jelonek <jonas@jonasjelonek.de>
+    Assisted-by: Claude:claude-opus-5-5
+    Signed-off-by: Quinn O'Shea <qoshea@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26756
+    Signed-off-by: Jonas Jelonek <jonas@jonasjelonek.de>
