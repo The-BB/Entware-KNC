@@ -1,44 +1,22 @@
-commit ecd9120f0451920fd277c717fa06cc358d553409 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Guy Godfroy <guy.godfroy@gugod.fr>
-Date:   Sat Nov 7 12:21:40 2026 +0000
+commit 6354b1ffc6d073a110624889b635e9f8ae2cd673 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Chukun Pan <amadeus@jmu.edu.cn>
+Date:   Fri Aug 28 18:30:26 2026 +0800
 
-    wireguard-tools: contain a refused peer value to its line
+    qualcommax: ipq6018: fix nss_crypto_clk warning
     
-    wg's config parser refuses the whole configuration for one bad value,
-    so since the ucode rewrite a peer section holding one value the parser
-    refuses (an endpoint hostname that does not resolve, a malformed
-    preshared key, a keepalive that is not a number) takes the whole
-    interface down, and netifd's retry keeps it down until the section is
-    fixed (#24511).
+    The parent PLL of nss_crypto_clk_src does not run until the PPE
+    driver enables its clock. This resulted in the following error
+    when calling clk_set_rate():
     
-    This checks each peer value against wg's own grammar while the
-    configuration is built, and a refused one costs its line instead of the
-    tunnel: an endpoint that does not resolve omits its Endpoint= line (the
-    peer stays installed and reachable inbound, and wg fills the endpoint in
-    from the first authenticated handshake, as the watchdog already relies
-    on), a malformed preshared key or a keepalive that is neither 0-65535
-    nor off omits its line, and a public_key that is not a WireGuard key
-    skips the peer. Every refusal is logged with the interface, the peer's
-    uci section and public key, and the refused value, so the operator can
-    find the offending section; a peer section without a public_key is
-    skipped and logged too. The preshared key warning stays valueless,
-    because a key is a secret. The happy path is unchanged: one atomic
-    syncconf, peer removals included. PKG_RELEASE is bumped so users on
-    main receive it.
+    nss_crypto_clk_src: rcg didn't update its configuration.
     
-    Reviewer questions, answered:
-    - a malformed PresharedKey omits its line only, the peer keeps running
-      without it, an optional value fails open on its line rather than
-      closed on the peer;
-    - AllowedIPs entries stay unvalidated here, wg remains the judge,
-      because a false omission would cost routes;
-    - endpoint names resolve through nslookup at each setup, ucode has no
-      getaddrinfo and wg set cannot run from the handler without touching
-      the live interface.
+    Fixed this issue by adding CLK_OPS_PARENT_ENABLE.
     
-    Fixes #24511.
+    Also fixed the frequency of nss_crypto_clk. It should be 300 MHz.
+    (1200 MHz main, post-divided to 600 MHz, then pre-div 2).
     
-    Assisted-by: OpenCode:mistral-large-4-0
-    Signed-off-by: Guy Godfroy <guy.godfroy@gugod.fr>
-    Link: https://github.com/openwrt/openwrt/pull/26543
+    Fixes: 16d110a ("qualcommax: replace NSS-DP DTSI with PPE DTSI")
+    Assisted-by: deepseek-harness:deepseek-v4-flash
+    Signed-off-by: Chukun Pan <amadeus@jmu.edu.cn>
+    Link: https://github.com/openwrt/openwrt/pull/25150
     Signed-off-by: Robert Marko <robimarko@gmail.com>
