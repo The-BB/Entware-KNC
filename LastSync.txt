@@ -1,22 +1,27 @@
-commit 6354b1ffc6d073a110624889b635e9f8ae2cd673 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Chukun Pan <amadeus@jmu.edu.cn>
-Date:   Fri Aug 28 18:30:26 2026 +0800
+commit 8b34d6283fc51dc3d5235d4ea3c97c72cd8ed506 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Quinn O'Shea <qoshea@gmail.com>
+Date:   Wed Nov 18 11:54:03 2026 -0600
 
-    qualcommax: ipq6018: fix nss_crypto_clk warning
+    realtek: dsa: rtl930x: keep a replaced ETS qdisc until it is destroyed
     
-    The parent PLL of nss_crypto_clk_src does not run until the PPE
-    driver enables its clock. This resulted in the following error
-    when calling clk_set_rate():
+    The kernel offloads a new ETS qdisc from its init, before the rest of
+    its setup, and destroys it again when a later step fails, such as a rate
+    estimator the kernel refuses. The ETS it was to replace then stays in
+    place. The driver dropped the old ETS and the TBF and RED qdiscs on its
+    bands as soon as the new ETS arrived, so after such a failure none of
+    them was offloaded any more.
     
-    nss_crypto_clk_src: rcg didn't update its configuration.
+    Keep the ETS that is replaced, with the qdiscs on its bands, until it is
+    destroyed, and set it up again when the new ETS goes first.
     
-    Fixed this issue by adding CLK_OPS_PARENT_ENABLE.
+    On an RTL9303 with the egress of a 10G port held to 100 Mbit/s and
+    400 Mbit/s of UDP offered to it, an ETS with a RED of 4/8 pages on the
+    band of the load and a TBF on another band, a root ETS replace that the
+    kernel refused for its rate estimator left all three in software, and a
+    ping through the RED band took 56.7 ms. With this change all three stay
+    offloaded and the ping takes 0.31 ms.
     
-    Also fixed the frequency of nss_crypto_clk. It should be 300 MHz.
-    (1200 MHz main, post-divided to 600 MHz, then pre-div 2).
-    
-    Fixes: 16d110a ("qualcommax: replace NSS-DP DTSI with PPE DTSI")
-    Assisted-by: deepseek-harness:deepseek-v4-flash
-    Signed-off-by: Chukun Pan <amadeus@jmu.edu.cn>
-    Link: https://github.com/openwrt/openwrt/pull/25150
-    Signed-off-by: Robert Marko <robimarko@gmail.com>
+    Assisted-by: Claude:claude-opus-5-5
+    Signed-off-by: Quinn O'Shea <qoshea@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26696
+    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
