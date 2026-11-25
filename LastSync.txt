@@ -1,27 +1,16 @@
-commit 8b34d6283fc51dc3d5235d4ea3c97c72cd8ed506 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Quinn O'Shea <qoshea@gmail.com>
-Date:   Wed Nov 18 11:54:03 2026 -0600
+commit ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Daniel Golle <daniel@makrotopia.org>
+Date:   Tue Nov 24 23:48:42 2026 +0000
 
-    realtek: dsa: rtl930x: keep a replaced ETS qdisc until it is destroyed
+    generic: 6.18: update device_schedule_reprobe() to v4
     
-    The kernel offloads a new ETS qdisc from its init, before the rest of
-    its setup, and destroys it again when a later step fails, such as a rate
-    estimator the kernel refuses. The ETS it was to replace then stays in
-    place. The driver dropped the old ETS and the TBF and RED qdiscs on its
-    bands as soon as the new ETS arrived, so after such a failure none of
-    them was offloaded any more.
+    Linux 6.18.64 carries upstream commit 0f554506a3fc ("driver core: fix
+    parent lock use-after-free on USB disconnect"), which moved
+    need_parent_lock from struct bus_type to struct device_type, so
+    device_schedule_reprobe() fails to build. Update the helper to v4 of
+    its stand-alone series and let it test need_parent_lock on the device
+    type.
     
-    Keep the ETS that is replaced, with the qdiscs on its bands, until it is
-    destroyed, and set it up again when the new ETS goes first.
-    
-    On an RTL9303 with the egress of a 10G port held to 100 Mbit/s and
-    400 Mbit/s of UDP offered to it, an ETS with a RED of 4/8 pages on the
-    band of the load and a TBF on another band, a root ETS replace that the
-    kernel refused for its rate estimator left all three in software, and a
-    ping through the RED band took 56.7 ms. With this change all three stay
-    offloaded and the ping takes 0.31 ms.
-    
-    Assisted-by: Claude:claude-opus-5-5
-    Signed-off-by: Quinn O'Shea <qoshea@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26696
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Link: https://lore.kernel.org/all/4ffa0608d32b6a68e064b41b17b6d35096b9a7fc.1792203271.git.daniel@makrotopia.org/
+    Fixes: d253e623ccf8 ("generic: 6.18: sync MxL862xx DSA switch driver")
+    Signed-off-by: Daniel Golle <daniel@makrotopia.org>
