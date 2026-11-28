@@ -55,8 +55,8 @@ define Package/bzip2/description
 	data compressor. This package provides the binary.
 endef
 
-TARGET_CFLAGS += \
-	$(FPIC)
+TARGET_CFLAGS += $(FPIC)
+TARGET_LDFLAGS += $(FPIC)
 
 # XXX no autotools
 #CONFIGURE_ARGS += --prefix=/usr
