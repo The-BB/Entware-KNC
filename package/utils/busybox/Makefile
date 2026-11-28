@@ -9,7 +9,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=busybox
 PKG_VERSION:=1.38.0
-PKG_RELEASE:=5
+PKG_RELEASE:=6
 PKG_FLAGS:=essential
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
@@ -158,6 +158,8 @@ define Package/busybox/install
 	$(FIND) $(PKG_INSTALL_DIR) -lname "*" | sed "s|$(PKG_INSTALL_DIR)/opt/||g" | sort > $(1)/opt/share/busybox_applets.lst.dist
 	$(INSTALL_DIR) $(1)/opt/etc/profile.d
 	$(INSTALL_BIN) ./files/busybox-history-file.sh $(1)/opt/etc/profile.d
+#	$(INSTALL_DIR) $(1)/etc/uci-defaults
+#	$(INSTALL_DATA) ./files/busybox.defaults $(1)/etc/uci-defaults/50-busybox
 #ifneq ($(CONFIG_BUSYBOX_$(BUSYBOX_SYM)_FEATURE_SYSLOG)$(CONFIG_BUSYBOX_$(BUSYBOX_SYM)_FEATURE_SYSLOGD_CFG),)
 #	touch $(1)/etc/syslog.conf
 #endif
