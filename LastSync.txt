@@ -1,16 +1,15 @@
-commit ce51f2ff0f34914f9c8d0fee7ef3bf6d2d292d20 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Daniel Golle <daniel@makrotopia.org>
-Date:   Tue Nov 24 23:48:42 2026 +0000
+commit 5fb8f35f600bd62eae98e20783343972ecfd96ed (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Gunther Stammwitz <gstammw@gmx.net>
+Date:   Wed Nov 25 10:59:48 2026 +0100
 
-    generic: 6.18: update device_schedule_reprobe() to v4
+    hostapd: expose negotiated client security over ubus
     
-    Linux 6.18.64 carries upstream commit 0f554506a3fc ("driver core: fix
-    parent lock use-after-free on USB disconnect"), which moved
-    need_parent_lock from struct bus_type to struct device_type, so
-    device_schedule_reprobe() fails to build. Update the helper to v4 of
-    its stand-alone series and let it test need_parent_lock on the device
-    type.
+    Report the selected AKM and pairwise cipher for authorized WPA/RSN
+    stations in get_clients. Read the values from the station authenticator
+    state so callers can distinguish clients on mixed WPA2/WPA3 BSSes
+    and display FT AKMs.
     
-    Link: https://lore.kernel.org/all/4ffa0608d32b6a68e064b41b17b6d35096b9a7fc.1792203271.git.daniel@makrotopia.org/
-    Fixes: d253e623ccf8 ("generic: 6.18: sync MxL862xx DSA switch driver")
-    Signed-off-by: Daniel Golle <daniel@makrotopia.org>
+    Reuse the hostapd suite names and omit the security object when no
+    negotiated security is available.
+    
+    Signed-off-by: Gunther Stammwitz <gstammw@gmx.net>
