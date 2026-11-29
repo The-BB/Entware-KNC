@@ -1,15 +1,14 @@
-commit 5fb8f35f600bd62eae98e20783343972ecfd96ed (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Gunther Stammwitz <gstammw@gmx.net>
-Date:   Wed Nov 25 10:59:48 2026 +0100
+commit 9f5cd5e03c7a996ec07535b1d096e0a376f77e99 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Jonas Jelonek <jonas@jonasjelonek.de>
+Date:   Sat Nov 28 21:58:14 2026 +0000
 
-    hostapd: expose negotiated client security over ubus
+    realtek: ubnt-pro-max: move LCM hog to common DTSI
     
-    Report the selected AKM and pairwise cipher for authorized WPA/RSN
-    stations in get_clients. Read the values from the station authenticator
-    state so callers can distinguish clients on mixed WPA2/WPA3 BSSes
-    and display FT AKMs.
+    8bd00e04f303 ("realtek: usw-pro-max-16-poe: hold LCM in reset") added a
+    hog for the 16-port variant. It turned out the 24-port variant uses the
+    exact same GPIO. The non-PoE variants very likely use the same. Only the
+    48-port variant (which is not supported yet) may differ, though is also
+    expected to use the RTL931x platform. Move the hog to the common DTS to
+    cover all expected devices.
     
-    Reuse the hostapd suite names and omit the security object when no
-    negotiated security is available.
-    
-    Signed-off-by: Gunther Stammwitz <gstammw@gmx.net>
+    Signed-off-by: Jonas Jelonek <jonas@jonasjelonek.de>
