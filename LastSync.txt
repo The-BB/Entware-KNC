@@ -1,14 +1,66 @@
-commit 9f5cd5e03c7a996ec07535b1d096e0a376f77e99 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Jonas Jelonek <jonas@jonasjelonek.de>
-Date:   Sat Nov 28 21:58:14 2026 +0000
+commit 899e928421cf1f6c729db32fc10816720cc98f16 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Anders Kaseorg <andersk@mit.edu>
+Date:   Sun Oct 11 18:51:43 2026 -0700
 
-    realtek: ubnt-pro-max: move LCM hog to common DTSI
+    mwlwifi: fix 802.11w and WPA3 on 88W8964
     
-    8bd00e04f303 ("realtek: usw-pro-max-16-poe: hold LCM in reset") added a
-    hog for the 16-port variant. It turned out the 24-port variant uses the
-    exact same GPIO. The non-PoE variants very likely use the same. Only the
-    48-port variant (which is not supported yet) may differ, though is also
-    expected to use the RTL931x platform. Move the hog to the common DTS to
-    cover all expected devices.
+    Add seven pending patches, submitted upstream as
+    https://github.com/kaloz/mwlwifi/pull/429 (the first six) and
+    https://github.com/kaloz/mwlwifi/pull/431 (the seventh), not yet
+    merged.
     
-    Signed-off-by: Jonas Jelonek <jonas@jonasjelonek.de>
+    The first fixes how the TX path recognizes ADDBA requests: it read the
+    CCMP header of protected frames as the action frame body, so a frame
+    with PN 3 was put on a queue that is never serviced, and the third
+    protected management frame to each station was never sent. This
+    affects 802.11w on all chips: mac80211 inserts the CCMP header on the
+    88W8864, 88W8897 and 88W8997, and does so on the 88W8964 with the next
+    patch.
+    
+    The next three fix the 88W8964's handling of protected (robust)
+    management frames, which made 802.11w unusable on the WRT3200ACM and
+    WRT32X:
+    
+    - transmitted frames reached the firmware without a valid CCMP header,
+      which wedged it ("cmd 0x9122=UpdateEncryption timed out");
+    - received frames were reported to mac80211 with their CCMP header and
+      MIC already stripped when they were not, so they were misparsed;
+    - the frame length handed to the firmware for transmission did not
+      include room for the MIC, so stations discarded the frames.
+    
+    These only change the 88W8964 code paths.
+    
+    The fifth is unrelated to protected management frames: it passes the
+    RSN Extension element to the firmware for beacons, which WPA3-SAE with
+    hash-to-element needs. Without it, stations disconnected with reason 17
+    (IE in 4-Way Handshake differs) right after SAE authentication. This
+    changes beacon setup for all chips supported by mwlwifi, but has been
+    tested only on the 88W8964. It uses the same mechanism that already
+    passes the Mobility Domain element to the firmware on all chips, and
+    only has an effect when hostapd puts an RSNXE in the beacon.
+    
+    The sixth stops the driver from sending a firmware command for the IGTK
+    (ported from https://github.com/neheb/mwlwifi). mac80211 does BIP in
+    software anyway, but the driver first sent UPDATE_ENCRYPTION with
+    ENCR_TYPE_DISABLE for the BSS address, which overrode the GTK's
+    encryption type and broke group addressed traffic from the AP whenever
+    PMF was enabled: wireless clients could not resolve each other's
+    addresses with ARP. This changes key setup for all chips (as reported on
+    the 88W8864 in kaloz/mwlwifi#362), but has been tested only on the
+    88W8964.
+    
+    The seventh is unrelated to 802.11w, but testers of the patches above
+    are likely to run into it: when the 88W8964 TX done handler found an
+    entry with an invalid index or an empty buffer slot ("buffer is NULL for
+    tx done ring"), it stopped without advancing past the entry, so no later
+    TX completion was ever processed. The TX ring then filled up, and the TX
+    path looped forever looking for a free slot. A tester saw this after
+    changing the Wi-Fi encryption on a WRT3200ACM, followed by a reboot. The
+    patch skips the bad entry instead, as https://github.com/neheb/mwlwifi
+    does.
+    
+    Fixes #9160.
+    
+    Signed-off-by: Anders Kaseorg <andersk@mit.edu>
+    Link: https://github.com/openwrt/openwrt/pull/25830
+    Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
