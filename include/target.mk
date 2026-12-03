@@ -43,7 +43,7 @@ DEFAULT_PACKAGES.nas:=\
 # @brief Default packages for @DEVICE_TYPE router.
 ##
 # Entware specific: drop unused:
-# dnsmasq,firewall4,nftables,kmod-nft-offload,odhcp6c,odhcpd-ipv6only,ppp,ppp-mod-pppoe
+# dnsmasq,firewall4,nftables,kmod-nft-offload,odhcp6c,odhcpd-ipv6only,ppp,ppp-mod-pppoe,ustp
 DEFAULT_PACKAGES.router:=
 
 ifneq ($(DUMP),)
