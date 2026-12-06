@@ -1,17 +1,19 @@
-commit 8f4c921a7a322563a63dc4b140a2159aadff5bab (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Anatoliy Oleinikov <admin@wizle.tech>
-Date:   Wed Dec 2 13:15:13 2026 +0300
+commit 9a7dadf52f6f056e2b44f8eec4d930204bcfb424 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Roman Azarenko <roman.azarenko@genexis.eu>
+Date:   Wed Oct 7 21:11:35 2026 +0200
 
-    realtek: dsa: rtl838x: use the CPU priority of a PIE rule for it
+    scripts: include ABI-versioned packages ending with a digit in SBOM
     
-    The action encoder and decoder of RTL838x PIE rules take the normal
-    priority of a rule for its CPU priority action, so a rule with both
-    actions writes the normal priority twice and reads the CPU priority
-    into the normal one. Use cpupri_data for the CPU priority action.
+    The Perl-based SBOM generator did not account for commit f6a03bff5bcc
+    ("build: prepend ABI suffixes with a dash if package name ends with
+    digit"), and would always append the ABI version without a dash. This
+    resulted in mismatching packages being omitted from the SBOM.
     
-    No rule sets a CPU priority yet, so nothing changes today.
+    Fix the Perl ABI-versioned package name to follow the same conventions
+    in `FormatABISuffix` to skip `kmod-*` and conditionally include a dash
+    before the ABI version.
     
-    Assisted-by: Claude:claude-opus-5-5
-    Signed-off-by: Anatoliy Oleinikov <admin@wizle.tech>
-    Link: https://github.com/openwrt/openwrt/pull/27137
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Fixes: d604a07225c5 ("build: add CycloneDX SBOM JSON support")
+    Signed-off-by: Roman Azarenko <roman.azarenko@genexis.eu>
+    Link: https://github.com/openwrt/openwrt/pull/25728
+    Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
