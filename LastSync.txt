@@ -1,19 +1,30 @@
-commit 9a7dadf52f6f056e2b44f8eec4d930204bcfb424 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Roman Azarenko <roman.azarenko@genexis.eu>
-Date:   Wed Oct 7 21:11:35 2026 +0200
+commit d3780d79bd27069bb303b1c867a4aab293232fb2 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Josef Schlehofer <pepe.schlehofer@gmail.com>
+Date:   Wed Nov 18 10:37:58 2026 +0100
 
-    scripts: include ABI-versioned packages ending with a digit in SBOM
+    mvebu: replace the mvneta TX queue workaround
     
-    The Perl-based SBOM generator did not account for commit f6a03bff5bcc
-    ("build: prepend ABI suffixes with a dash if package name ends with
-    digit"), and would always append the ABI version without a dash. This
-    resulted in mismatching packages being omitted from the SBOM.
+    The workaround sends all TX traffic of the 32-bit boards through queue
+    0, because the TX arbiter starves the other queues. It also defeats
+    the TX side of the mqprio offload, and XDP still sends on all queues.
     
-    Fix the Perl ABI-versioned package name to follow the same conventions
-    in `FormatABISuffix` to skip `kmod-*` and conditionally include a dash
-    before the ABI version.
+    The arbiter starves them because the driver leaves it at its reset
+    default of fixed priority. Replace the workaround with backports from
+    net-next (7.5) of the series that serves the TX queues in weighted
+    round robin. An mqprio offload keeps the fixed priority, as its
+    traffic classes may rely on it. The series also fixes five bugs in the
+    mqprio offload. Deleting the qdisc or turning its shaper off leaves
+    the rate limits in place, a class can use TX queues that do not exist,
+    opening the interface or changing its MTU sets every rate limit to
+    10.23 Mbit/s, and a rejected setup is left half applied.
     
-    Fixes: d604a07225c5 ("build: add CycloneDX SBOM JSON support")
-    Signed-off-by: Roman Azarenko <roman.azarenko@genexis.eu>
-    Link: https://github.com/openwrt/openwrt/pull/25728
-    Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
+    Tested on a Turris Omnia (Armada 385) with the same patches on 6.18.60,
+    with iperf3 sending from the board on the WAN port. TCP reaches
+    941 Mbit/s as before. Without an offload the flows now use several TX
+    queues and none of them stalls. With an mqprio offload the traffic
+    classes take effect on TX.
+    
+    Link: https://github.com/openwrt/openwrt/issues/5411
+    Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/26401
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
