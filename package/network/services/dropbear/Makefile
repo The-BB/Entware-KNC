@@ -5,13 +5,13 @@
 # See /LICENSE for more information.
 #
 
-# Entware specifics: remove deps USE_GLIBC:libcrypt-compat
+# Entware specific: remove deps USE_GLIBC:libcrypt-compat
 
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=dropbear
 PKG_VERSION:=2026.94
-PKG_RELEASE:=3
+PKG_RELEASE:=4
 
 PKG_SOURCE:=$(PKG_NAME)-$(PKG_VERSION).tar.bz2
 PKG_SOURCE_URL:= \
