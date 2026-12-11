@@ -1,30 +1,25 @@
-commit d3780d79bd27069bb303b1c867a4aab293232fb2 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Josef Schlehofer <pepe.schlehofer@gmail.com>
-Date:   Wed Nov 18 10:37:58 2026 +0100
+commit 8e7c59532fa938bfcc73c28368a4daf37bf54f3d (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Hauke Mehrtens <hauke@hauke-m.de>
+Date:   Thu Dec 10 03:05:04 2026 +0100
 
-    mvebu: replace the mvneta TX queue workaround
+    dropbear: fix authentication checks for root
     
-    The workaround sends all TX traffic of the 32-bit boards through queue
-    0, because the TX arbiter starves the other queues. It also defeats
-    the TX side of the mqprio offload, and XDP still sends on all queues.
+    100-pubkey_path.patch: For root, the OpenWrt specific code in
+    checkpubkeyperms() only checked the permissions of /etc/dropbear and not
+    of /etc/dropbear/authorized_keys itself. Up to dropbear 2024.86 the patch
+    checked both, since 2025.88 a group or world writable authorized_keys
+    file was accepted for root. Dropbear 2026.95 fixed the same problem
+    upstream for the non OpenWrt code path. Check the file again.
     
-    The arbiter starves them because the driver leaves it at its reset
-    default of fixed priority. Replace the workaround with backports from
-    net-next (7.5) of the series that serves the TX queues in weighted
-    round robin. An mqprio offload keeps the fixed priority, as its
-    traffic classes may rely on it. The series also fixes five bugs in the
-    mqprio offload. Deleting the qdisc or turning its shaper off leaves
-    the rate limits in place, a class can use TX queues that do not exist,
-    opening the interface or changing its MTU sets every rate limit to
-    10.23 Mbit/s, and a rejected setup is left half applied.
+    600-allow-blank-root-password.patch: Dropbear 2026.92 refuses to start
+    with -t (two factor auth) and -B (allow blank passwords), because a user
+    with a blank password could log in without the second factor. The
+    OpenWrt patch allows blank passwords for root without -B, so this check
+    did not cover root. Do not allow the blank root password when -t is
+    given. The OpenWrt init script does not use -t.
     
-    Tested on a Turris Omnia (Armada 385) with the same patches on 6.18.60,
-    with iperf3 sending from the board on the WAN port. TCP reaches
-    941 Mbit/s as before. Without an offload the flows now use several TX
-    queues and none of them stalls. With an mqprio offload the traffic
-    classes take effect on TX.
-    
-    Link: https://github.com/openwrt/openwrt/issues/5411
-    Signed-off-by: Josef Schlehofer <pepe.schlehofer@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/26401
-    Signed-off-by: Robert Marko <robimarko@gmail.com>
+    Fixes: 68e5f46899eb ("dropbear: relax path permission checks for authorized keys")
+    Fixes: d196b1fc2edd ("Disable telnet in favor of passwordless SSH")
+    Assisted-by: Claude:claude-opus-5-5
+    Link: https://github.com/openwrt/openwrt/pull/27374
+    Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
