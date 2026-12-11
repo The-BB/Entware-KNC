@@ -1,25 +1,23 @@
-commit 8e7c59532fa938bfcc73c28368a4daf37bf54f3d (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Hauke Mehrtens <hauke@hauke-m.de>
-Date:   Thu Dec 10 03:05:04 2026 +0100
+commit 28cabc6858b8d3e4f0c6b62fce4cf2ab353bd037 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Gyimesi Balázs <gyimesi.balazs@gmail.com>
+Date:   Sun Nov 29 22:59:56 2026 +0100
 
-    dropbear: fix authentication checks for root
+    kernel: spi-nor: use 4B opcodes on MX25U25635F again
     
-    100-pubkey_path.patch: For root, the OpenWrt specific code in
-    checkpubkeyperms() only checked the permissions of /etc/dropbear and not
-    of /etc/dropbear/authorized_keys itself. Up to dropbear 2024.86 the patch
-    checked both, since 2025.88 a group or world writable authorized_keys
-    file was accepted for root. Dropbear 2026.95 fixed the same problem
-    upstream for the non OpenWrt code path. Check the file again.
+    Linux 6.14 removed the MX25U25635F (c2 25 39) from the Macronix table
+    and left it to SFDP. Its SFDP has no 4BAIT, so the core puts the flash
+    into 4-byte address mode with EN4B. A warm reset keeps that mode, the
+    boot ROM cannot read the first stage loader and the board hangs on
+    every reboot until a power cycle.
     
-    600-allow-blank-root-password.patch: Dropbear 2026.92 refuses to start
-    with -t (two factor auth) and -B (allow blank passwords), because a user
-    with a blank password could log in without the second factor. The
-    OpenWrt patch allows blank passwords for root without -B, so this check
-    did not cover root. Do not allow the blank root password when -t is
-    given. The OpenWrt init script does not use -t.
+    This shows up on the TP-Link Archer C2600 since ipq806x moved to 6.18.
+    Other boards with this flash, such as the Archer AD7200, are likely
+    affected too.
     
-    Fixes: 68e5f46899eb ("dropbear: relax path permission checks for authorized keys")
-    Fixes: d196b1fc2edd ("Disable telnet in favor of passwordless SSH")
-    Assisted-by: Claude:claude-opus-5-5
-    Link: https://github.com/openwrt/openwrt/pull/27374
-    Signed-off-by: Hauke Mehrtens <hauke@hauke-m.de>
+    Restore the entry with SPI_NOR_4B_OPCODES, as Linux 6.12 had it. The
+    C2600 then reads with opcode 0x13 and reboots on its own.
+    
+    Fixes: https://github.com/openwrt/openwrt/issues/26753
+    Signed-off-by: Gyimesi Balázs <gyimesi.balazs@gmail.com>
+    Link: https://github.com/openwrt/openwrt/pull/27038
+    Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
