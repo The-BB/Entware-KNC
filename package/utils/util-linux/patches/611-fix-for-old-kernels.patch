@@ -1,6 +1,6 @@
 --- a/libmount/src/utils.c
 +++ b/libmount/src/utils.c
-@@ -33,6 +33,11 @@
+@@ -34,6 +34,11 @@
  #include "sysfs.h"
  #include "namespace.h"
  
@@ -12,7 +12,7 @@
  /*
   * Return 1 if the file is not accessible or empty
   */
-@@ -111,6 +116,7 @@ static int safe_stat(const char *target,
+@@ -112,6 +117,7 @@ static int safe_stat(const char *target,
  
  	memset(st, 0, sizeof(struct stat));
  
@@ -20,7 +20,7 @@
  #if defined(HAVE_STATX) && defined(HAVE_STRUCT_STATX) && defined(AT_STATX_DONT_SYNC)
  	{
  		int rc;
-@@ -138,6 +144,7 @@ static int safe_stat(const char *target,
+@@ -139,6 +145,7 @@ static int safe_stat(const char *target,
  			return rc;
  	}
  #endif
