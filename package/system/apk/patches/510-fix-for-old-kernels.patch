@@ -10,11 +10,11 @@
  	['mknodat', 'mknodat.c', 'NEED_MKNODAT', 'sys/stat.h'],
  	['pipe2', 'pipe2.c', 'NEED_PIPE2', 'unistd.h'],
  	['qsort_r', 'qsort_r.c', 'NEED_QSORT_R', 'stdlib.h'],
---- a/src/package.c
-+++ b/src/package.c
-@@ -26,6 +26,11 @@
- #include "apk_extract.h"
+--- a/libapk/package.c
++++ b/libapk/package.c
+@@ -31,6 +31,11 @@
  #include "apk_adb.h"
+ #include "apk_strtab.h"
  
 +/* MFD_ALLOW_SEALING/MFD_EXEC since Linux 3.17/6.3 */
 +#ifndef LINUX_VERSION_CODE
@@ -24,7 +24,7 @@
  struct apk_package *apk_pkg_get_installed(struct apk_name *name)
  {
  	apk_array_foreach(p, name->providers)
-@@ -756,11 +761,13 @@ int apk_ipkg_run_script(struct apk_insta
+@@ -814,11 +819,13 @@ int apk_ipkg_run_script(struct apk_insta
  
  	argv[0] = fn;
  
