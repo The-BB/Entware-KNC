@@ -1,6 +1,6 @@
 --- a/build-aux/ltmain.in
 +++ b/build-aux/ltmain.in
-@@ -2542,6 +2542,8 @@ func_mode_install ()
+@@ -2615,6 +2615,8 @@ func_mode_install ()
  
  	  relink_command=`$ECHO "$relink_command" | $SED "s%-L[[:space:]]*/lib[^[:space:]]*%%"`
  	  relink_command=`$ECHO "$relink_command" | $SED "s%-L[[:space:]]*/usr/lib[^[:space:]]*%%"`
