@@ -117,11 +117,10 @@ define Host/Bootstrap
 	( \
 		cd $(HOST_BUILD_DIR); \
 		$(AM_TOOL_PATHS) \
+		$(STAGING_DIR_HOST)/bin/libtoolize --copy --force && \
+		$(AM_TOOL_PATHS) \
 		./autogen.sh \
 	)
-	$(CP) \
-		$(HOST_BUILD_DIR)/gettext-tools/gnulib-lib/ctype.in.h~ \
-		$(HOST_BUILD_DIR)/gettext-tools/gnulib-lib/ctype.in.h
 endef
 
 define Host/Prepare
@@ -142,6 +141,8 @@ endef
 define Build/Bootstrap
 	( \
 		cd $(PKG_BUILD_DIR); \
+		$(AM_TOOL_PATHS) \
+		$(STAGING_DIR_HOST)/bin/libtoolize --copy --force && \
 		$(AM_TOOL_PATHS) \
 		./autogen.sh \
 	)
