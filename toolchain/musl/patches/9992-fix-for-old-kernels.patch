@@ -1,0 +1,28 @@
+# getxattrat/listxattrat/removexattrat/setxattrat since Linux 6.13
+
+--- a/arch/aarch64/bits/syscall.h.in
++++ b/arch/aarch64/bits/syscall.h.in
+@@ -316,10 +316,6 @@
+ #define __NR_lsm_set_self_attr	460
+ #define __NR_lsm_list_modules	461
+ #define __NR_mseal		462
+-#define __NR_setxattrat		463
+-#define __NR_getxattrat		464
+-#define __NR_listxattrat	465
+-#define __NR_removexattrat	466
+ #define __NR_open_tree_attr	467
+ #define __NR_file_getattr	468
+ #define __NR_file_setattr	469
+--- a/arch/mips/bits/syscall.h.in
++++ b/arch/mips/bits/syscall.h.in
+@@ -434,10 +434,6 @@
+ #define __NR_lsm_set_self_attr	4460
+ #define __NR_lsm_list_modules	4461
+ #define __NR_mseal		4462
+-#define __NR_setxattrat		4463
+-#define __NR_getxattrat		4464
+-#define __NR_listxattrat	4465
+-#define __NR_removexattrat	4466
+ #define __NR_open_tree_attr	4467
+ #define __NR_file_getattr	4468
+ #define __NR_file_setattr	4469
