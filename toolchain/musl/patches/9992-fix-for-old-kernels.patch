@@ -1,8 +1,17 @@
 # getxattrat/listxattrat/removexattrat/setxattrat since Linux 6.13
+# openat2 since Linux 5.6
 
 --- a/arch/aarch64/bits/syscall.h.in
 +++ b/arch/aarch64/bits/syscall.h.in
-@@ -316,10 +316,6 @@
+@@ -290,7 +290,6 @@
+ #define __NR_pidfd_open		434
+ #define __NR_clone3		435
+ #define __NR_close_range	436
+-#define __NR_openat2		437
+ #define __NR_pidfd_getfd	438
+ #define __NR_faccessat2		439
+ #define __NR_process_madvise	440
+@@ -316,10 +315,6 @@
  #define __NR_lsm_set_self_attr	460
  #define __NR_lsm_list_modules	461
  #define __NR_mseal		462
@@ -15,7 +24,15 @@
  #define __NR_file_setattr	469
 --- a/arch/mips/bits/syscall.h.in
 +++ b/arch/mips/bits/syscall.h.in
-@@ -434,10 +434,6 @@
+@@ -409,7 +409,6 @@
+ #define __NR_pidfd_open		4434
+ #define __NR_clone3		4435
+ #define __NR_close_range	4436
+-#define __NR_openat2		4437
+ #define __NR_pidfd_getfd	4438
+ #define __NR_faccessat2		4439
+ #define __NR_process_madvise	4440
+@@ -434,10 +433,6 @@
  #define __NR_lsm_set_self_attr	4460
  #define __NR_lsm_list_modules	4461
  #define __NR_mseal		4462
