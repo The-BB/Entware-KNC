@@ -67,7 +67,7 @@ define Package/libsysfs/install
 endef
 
 define Package/sysfsutils/install
-	$(INSTALL_DIR) $(1)/etc
+	$(INSTALL_DIR) $(1)/opt/etc
 #	$(INSTALL_BIN) ./files/sysfsutils $(1)/etc/init.d/
 
 	$(INSTALL_DATA) ./files/sysfs.conf $(1)/opt/etc/
