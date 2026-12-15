@@ -69,8 +69,8 @@ endef
 
 define Package/video-support/install
 	$(call InstallFragment,$(1),30-video.json)
-	$(INSTALL_DIR) $(1)/usr/libexec
-	$(INSTALL_BIN) $(PKG_BUILD_DIR)/v4l-id $(1)/usr/libexec/v4l-id
+#	$(INSTALL_DIR) $(1)/usr/libexec
+#	$(INSTALL_BIN) $(PKG_BUILD_DIR)/v4l-id $(1)/usr/libexec/v4l-id
 endef
 
 define Package/accel-support
@@ -197,9 +197,9 @@ define Build/Configure
 endef
 
 define Build/Compile
-	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS) \
-		-o $(PKG_BUILD_DIR)/v4l-id $(PKG_BUILD_DIR)/v4l-id.c \
-		-lubox -lblobmsg_json
+#	$(TARGET_CC) $(TARGET_CFLAGS) $(TARGET_CPPFLAGS) $(TARGET_LDFLAGS) \
+#		-o $(PKG_BUILD_DIR)/v4l-id $(PKG_BUILD_DIR)/v4l-id.c \
+#		-lubox -lblobmsg_json
 endef
 
 $(eval $(call BuildPackage,audio-support))
