@@ -1,23 +1,28 @@
-commit 28cabc6858b8d3e4f0c6b62fce4cf2ab353bd037 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Gyimesi Balázs <gyimesi.balazs@gmail.com>
-Date:   Sun Nov 29 22:59:56 2026 +0100
+commit d6dcce964a3786a7a4497d3f6beb292ceb3bb439 (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Kazuki Shimizu <kazubu@jtime.net>
+Date:   Mon Dec 14 12:03:47 2026 +0900
 
-    kernel: spi-nor: use 4B opcodes on MX25U25635F again
+    realtek: watchdog: do not sleep in the restart handler
     
-    Linux 6.14 removed the MX25U25635F (c2 25 39) from the Macronix table
-    and left it to SFDP. Its SFDP has no 4BAIT, so the core puts the flash
-    into 4-byte address mode with EN4B. A warm reset keeps that mode, the
-    boot ROM cannot read the first stage loader and the board hangs on
-    every reboot until a power cycle.
+    A reboot sometimes left the switch up: it answered ping, but nothing
+    else ran, and the console showed RCU stall reports.
     
-    This shows up on the TP-Link Archer C2600 since ipq806x moved to 6.18.
-    Other boards with this flash, such as the Archer AD7200, are likely
-    affected too.
+    The restart handler of the watchdog runs after the other CPUs were
+    stopped, with preemption off. It calls disable_irq(), which may sleep.
+    Since the backport of "genirq: Add interrupt redirection
+    infrastructure", synchronize_irq() calls irq_work_sync(). MIPS has no
+    interrupt for irq_work, so that function always calls
+    synchronize_rcu(). The grace period cannot end when the RCU kthread
+    last ran on the CPU that is now stopped. The restart task then sleeps
+    for good and the watchdog is never set to reset the SoC.
     
-    Restore the entry with SPI_NOR_4B_OPCODES, as Linux 6.12 had it. The
-    C2600 then reads with opcode 0x13 and reboots on its own.
+    Use disable_irq_nosync(). No other CPU can run the handler at this
+    point, so there is nothing to wait for.
     
-    Fixes: https://github.com/openwrt/openwrt/issues/26753
-    Signed-off-by: Gyimesi Balázs <gyimesi.balazs@gmail.com>
-    Link: https://github.com/openwrt/openwrt/pull/27038
-    Signed-off-by: Christian Marangi <ansuelsmth@gmail.com>
+    This is commit 88387e6152e9 of the watchdog tree, on its way to v7.4.
+    
+    Link: https://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging.git/commit/?h=watchdog&id=88387e6152e90d4c8b06b67b2fa48cce66b8a252
+    Fixes: ba7aa2a97153 ("generic: backport MSI affinity support for DW PCIe")
+    Signed-off-by: Kazuki Shimizu <kazubu@jtime.net>
+    Link: https://github.com/openwrt/openwrt/pull/27510
+    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
