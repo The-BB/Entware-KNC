@@ -42,10 +42,10 @@ Signed-off-by: Fabrice Fontaine <fontaine.fabrice@gmail.com>
 +	  libdwfl_stacktrace libdw libasm $(PROGS_SUBDIR)
  
  EXTRA_DIST = elfutils.spec GPG-KEY NOTES CONTRIBUTING SECURITY \
- 	     COPYING COPYING-GPLV2 COPYING-LGPLV3 CONDUCT
+ 	     COPYING COPYING-GPLV2 COPYING-LGPLV3 CONDUCT THREAD-SAFETY
 --- a/configure.ac
 +++ b/configure.ac
-@@ -470,6 +470,12 @@ AS_HELP_STRING([--enable-tests-rpath],[b
+@@ -472,6 +472,12 @@ AS_HELP_STRING([--enable-tests-rpath],[b
  	       [tests_use_rpath=$enableval], [tests_use_rpath=no])
  AM_CONDITIONAL(TESTS_RPATH, test "$tests_use_rpath" = yes)
  
