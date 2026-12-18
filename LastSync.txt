@@ -1,28 +1,19 @@
-commit d6dcce964a3786a7a4497d3f6beb292ceb3bb439 (HEAD -> master, origin/master, origin/main, origin/HEAD)
-Author: Kazuki Shimizu <kazubu@jtime.net>
-Date:   Mon Dec 14 12:03:47 2026 +0900
+commit 43b980141c8e44f3a52d0c8ef9bd7d939631e07d (HEAD -> master, origin/master, origin/main, origin/HEAD)
+Author: Yanase Yuki <dev@zpc.st>
+Date:   Thu Dec 17 19:00:07 2026 +0900
 
-    realtek: watchdog: do not sleep in the restart handler
+    u-boot: download from official OSUOSL file server
     
-    A reboot sometimes left the switch up: it answered ping, but nothing
-    else ran, and the console showed RCU stall reports.
+    https://u-boot.osuosl.org is now hosting all
+    releases (includes 2026.10+) and u-boot README has link to it.
     
-    The restart handler of the watchdog runs after the other CPUs were
-    stopped, with preemption off. It calls disable_irq(), which may sleep.
-    Since the backport of "genirq: Add interrupt redirection
-    infrastructure", synchronize_irq() calls irq_work_sync(). MIPS has no
-    interrupt for irq_work, so that function always calls
-    synchronize_rcu(). The grace period cannot end when the RCU kthread
-    last ran on the CPU that is now stopped. The restart task then sleeps
-    for good and the watchdog is never set to reset the SoC.
+    This commit is intended to reduce u-boot GitLab server's load by
+    routing download access to much simpler HTTPS file server.
     
-    Use disable_irq_nosync(). No other CPU can run the handler at this
-    point, so there is nothing to wait for.
+    GitLab releases URL is used as a backup.
     
-    This is commit 88387e6152e9 of the watchdog tree, on its way to v7.4.
+    This commit also drops outdated mirrors.
     
-    Link: https://git.kernel.org/pub/scm/linux/kernel/git/groeck/linux-staging.git/commit/?h=watchdog&id=88387e6152e90d4c8b06b67b2fa48cce66b8a252
-    Fixes: ba7aa2a97153 ("generic: backport MSI affinity support for DW PCIe")
-    Signed-off-by: Kazuki Shimizu <kazubu@jtime.net>
-    Link: https://github.com/openwrt/openwrt/pull/27510
-    Signed-off-by: Markus Stockhausen <markus.stockhausen@gmx.de>
+    Signed-off-by: Yanase Yuki <dev@zpc.st>
+    Link: https://github.com/openwrt/openwrt/pull/27602
+    Signed-off-by: Robert Marko <robimarko@gmail.com>
