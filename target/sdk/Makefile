@@ -23,6 +23,10 @@ STAGING_SUBDIR_TOOLCHAIN := staging_dir/$(TOOLCHAIN_DIR_NAME)
 BUNDLER_PATH := $(subst $(space),:,$(filter-out $(TOPDIR)/%,$(subst :,$(space),$(PATH))))
 BUNDLER_COMMAND := PATH=$(BUNDLER_PATH) $(XARGS) $(SCRIPT_DIR)/bundle-libraries.sh $(SDK_BUILD_DIR)/$(STAGING_SUBDIR_HOST)
 
+# Older strip breaks Rust's LLD-linked libraries, and bundled cargo lacks NSS.
+RUST_FILE_LIST := $(STAGING_DIR_HOST)/stamp/.rust_files
+RUST_FILE_FILTER = grep -vxF -f <(sed -n 's|^\./|$(1)/|p' $(wildcard $(RUST_FILE_LIST)) /dev/null)
+
 EXCLUDE_DIRS:= \
 	*/stamp \
 	*/stampfiles \
