@@ -1,3 +1,16 @@
+--- a/tools/f2fs_io/f2fs_io.c
++++ b/tools/f2fs_io/f2fs_io.c
+@@ -1073,8 +1073,10 @@ static void do_read(int argc, char **arg
+ 		mlock_time_end = get_current_us();
+ 
+ 		io_time_start = get_current_us();
++#if LINUX_VERSION_CODE >= KERNEL_VERSION(5,14,0)
+ 		if (madvise(data, count * buf_size, MADV_POPULATE_READ) != 0)
+ 			die_errno("madvise failed");
++#endif /* MADV_POPULATE_READ since Linux 5.14 */
+ 		io_time_end = get_current_us();
+ 
+ 		read_cnt = count * buf_size;
 --- a/tools/f2fs_io/f2fs_io.h
 +++ b/tools/f2fs_io/f2fs_io.h
 @@ -7,6 +7,11 @@
