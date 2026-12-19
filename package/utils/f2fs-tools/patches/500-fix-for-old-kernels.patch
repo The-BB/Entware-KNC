@@ -1,0 +1,23 @@
+--- a/tools/f2fs_io/f2fs_io.h
++++ b/tools/f2fs_io/f2fs_io.h
+@@ -7,6 +7,11 @@
+ #include <sys/types.h>
+ #include <sys/ioctl.h>
+ 
++/* <linux/fsverity.h> since Linux 5.4 */
++#ifndef LINUX_VERSION_CODE
++#include <linux/version.h>
++#endif
++
+ #ifdef HAVE_LINUX_TYPES_H
+ #include <linux/types.h>
+ #endif
+@@ -16,7 +21,7 @@
+ #ifdef HAVE_LINUX_FS_H
+ #include <linux/fs.h>
+ #endif
+-#ifdef HAVE_LINUX_VERITY_H
++#if defined HAVE_LINUX_VERITY_H && LINUX_VERSION_CODE >= KERNEL_VERSION(5,4,0)
+ #include <linux/fsverity.h>
+ #endif
+ 
