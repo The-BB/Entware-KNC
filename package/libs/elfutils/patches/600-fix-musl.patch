@@ -1,0 +1,10 @@
+--- a/backends/aarch64_initreg.c
++++ b/backends/aarch64_initreg.c
+@@ -68,6 +68,7 @@
+ #endif
+ 
+ #ifndef HAVE_USER_PACK_MASK
++#include <linux/types.h> /* musl? */
+ struct user_pac_mask {
+   __u64 data_mask;
+   __u64 insn_mask;
